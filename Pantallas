@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Salida - Grupo 1A</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f0f0f0; margin: 0; padding: 20px; }
+        #ultimo { font-size: 8rem; font-weight: bold; margin: 50px 0; padding: 20px; background: #fff; border-radius: 20px; box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+        #lista { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; }
+        th { background: #4CAF50; color: white; }
+        tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <h1>Salón - Grupo 1A</h1>
+    <div id="ultimo">Esperando...</div>
+    <div id="lista">
+        <h2>Últimas salidas</h2>
+        <table>
+            <thead><tr><th>Hora</th><th>Nombre</th></tr></thead>
+            <tbody id="tabla-lista"></tbody>
+        </table>
+    </div>
+
+    <audio id="alerta" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" preload="auto"></audio>
+
+    <script>
+        const grupo = "1A"; // Cambiar para cada salón (1A, 1B, 2A, ...)
+        const webAppUrl = "URL_DEL_WEB_APP"; // Reemplaza con la URL de tu Apps Script
+        let ultimoNombreMostrado = "";
+
+        function actualizar() {
+            fetch(webAppUrl + "?grupo=" + grupo)
+                .then(response => response.json())
+                .then(data => {
+                    // Mostrar el último
+                    if (data.ultimo) {
+                        document.getElementById('ultimo').innerText = data.ultimo.nombre;
+                        // Si es nuevo, reproducir sonido
+                        if (data.ultimo.nombre !== ultimoNombreMostrado) {
+                            document.getElementById('alerta').play();
+                            ultimoNombreMostrado = data.ultimo.nombre;
+                        }
+                    } else {
+                        document.getElementById('ultimo').innerText = "Sin registros";
+                    }
+
+                    // Mostrar la lista
+                    let tbody = document.getElementById('tabla-lista');
+                    tbody.innerHTML = '';
+                    data.lista.forEach(reg => {
+                        let fila = `<tr><td>${new Date(reg.timestamp).toLocaleTimeString()}</td><td>${reg.nombre}</td></tr>`;
+                        tbody.innerHTML += fila;
+                    });
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Actualizar cada 2 segundos
+        setInterval(actualizar, 2000);
+        actualizar(); // Llamada inicial
+    </script>
+</body>
+</html>
